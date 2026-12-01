@@ -12,11 +12,10 @@ const under = (dir) => paths.filter((p) => p.startsWith(`${dir}/`)).map((p) => p
 const DATA_TABLES = ["STARS", "planets", "kohoutek", "moon", "BRIGHT", "STARNAMES",
   "STARCONSTELLATION", "CONSTELLATIONS", "PLANETNAMES"].map((n) => `${n}.aplf`);
 const CONSTANTS = ["AXITILT", "CATEPOCH", "EQUINOX", "MOONRATIO", "TROPYR", "YRLENGTH"].map((n) => `${n}.apla`);
-const SERVER = ["StartServ.aplf", "WebApp.aplc"];
 
-test("stages every Starmap source file except the server", () => {
+test("stages every Starmap source file", () => {
   const expected = readdirSync(`${root}Starmap`, { withFileTypes: true })
-    .filter((e) => e.isFile() && !SERVER.includes(e.name)).map((e) => e.name).sort();
+    .filter((e) => e.isFile()).map((e) => e.name).sort();
   assert.deepEqual(under("Starmap"), expected);
 });
 

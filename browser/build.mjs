@@ -1,6 +1,6 @@
-// Builds the static site into dist/: the ride-dyalog runtime and unkernel SDK, the guest disk images
-// at content-derived paths, licences and the service worker. make-snapshot.mjs then adds the
-// snapshot with STARMAP loaded. The app page is not part of this build yet.
+// Builds the static site into dist/: the STARMAP page (web/index.html) and its modules in app/,
+// the ride-dyalog runtime and unkernel SDK in rd/, the guest disk images at content-derived paths,
+// licences and the service worker. make-snapshot.mjs then adds the snapshot with STARMAP loaded.
 // Needs npm ci, and local/debian.erofs and local/dyalog.ext4 from npm run prepare-guest.
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -12,9 +12,11 @@ const dist = `${here}dist/`;
 const vendor = `${here}vendor/ride-dyalog/`;
 const local = `${vendor}local/`;
 const sdk = `${here}node_modules/unkernel/dist/`;
+const web = `${here}../web/`;
 
 // The runtime modules the page needs to boot or restore the guest and talk to it over RIDE;
 // RIDE's own page (page.mjs, ws-shim.mjs) is not shipped.
+const APP = ["app.mjs", "apl-expr.mjs", "starmap-bridge.mjs"];
 const RUNTIME = ["boot.mjs", "files.mjs", "files-mode.mjs", "file-store-idb.mjs", "guest.mjs", "manifest.mjs",
   "readiness.mjs", "ride-frame.mjs", "ride-session.mjs", "snapshot.mjs"];
 
@@ -43,6 +45,9 @@ for (const name of ["debian.erofs", "dyalog.ext4", "dyalog-LICENSE"]) await need
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(`${dist}rd/sdk/_chunks`, { recursive: true });
+await mkdir(`${dist}app`, { recursive: true });
+await cp(`${web}index.html`, `${dist}index.html`);
+for (const name of APP) await cp(`${here}src/${name}`, `${dist}app/${name}`);
 for (const name of ["sw.js", "sw-register.js"]) await cp(`${vendor}src/${name}`, dist + name);
 for (const name of RUNTIME) await cp(`${vendor}src/${name}`, `${dist}rd/${name}`);
 for (const name of [...await sdkModules(sdk), "unkernel.wasm"]) await cp(sdk + name, `${dist}rd/sdk/${name}`);

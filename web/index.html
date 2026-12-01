@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>STARMAP animation</title>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:">
+<script src="sw-register.js"></script>
+<script type="module" src="app/app.mjs"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Courier New', monospace; background: #0a0a1a; color: #ccc; padding: 2rem; }
@@ -28,11 +31,15 @@
   #status { margin: 1rem 0; color: #888; min-height: 1.5rem; }
   #status.error { color: #f44; }
   .help { font-size: 0.75rem; color: #555; margin-top: 0.2rem; }
+  #boot { margin-bottom: 1.5rem; color: #888; max-width: 600px; }
+  #boot[hidden] { display: none; }
+  #bootdetail { white-space: pre-wrap; font-size: 0.8rem; color: #f44; margin-top: 0.5rem; }
 </style>
 </head>
 <body>
 
 <h1>STARMAP animation generator</h1>
+<div id="boot"><div id="bootmsg">Loading.</div><div id="bootdetail" hidden></div></div>
 
 <div class="form-grid">
   <div class="field">
@@ -68,7 +75,7 @@
   </div>
   <div class="field full">
     <div class="row">
-      <button id="genSvg" onclick="generateSVG()">Generate SVG</button>
+      <button id="genSvg" onclick="generateSVG()" disabled>Generate SVG</button>
     </div>
   </div>
 </div>
@@ -109,37 +116,33 @@ async function generateSVG() {
   body.hires = document.getElementById('hires').checked ? 1 : 0;
   body.skip = document.getElementById('skip').checked ? 2 : 1;
 
-  try {
-    const resp = await fetch('api/generate-svg', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
-    const result = await resp.json();
-    if (resp.ok && result.url) {
-      status.textContent = 'Done.';
-      const hires = document.getElementById('hires').checked;
-      svgPlayer.style.width = hires ? '2320px' : '1160px';
-      svgPlayer.src = result.url;
-      svgPlayer.style.display = 'block';
-      svgPlayer.onload = function() {
-        try {
-          const doc = svgPlayer.contentDocument;
-          const svg = doc.querySelector('svg');
-          if (svg) {
-            const vb = svg.getAttribute('viewBox').split(' ');
-            const aspect = parseFloat(vb[3]) / parseFloat(vb[2]);
-            svgPlayer.style.height = Math.round(parseInt(svgPlayer.style.width) * aspect) + 'px';
-          }
-        } catch(e) { svgPlayer.style.height = '800px'; }
-      };
-    } else {
-      status.className = 'error';
-      status.textContent = 'Error: ' + (result.error || 'Unknown error');
-    }
-  } catch (e) {
+  const t0 = performance.now();
+  const timer = setInterval(() => {
+    status.textContent = `Generating animated SVG... ${Math.round((performance.now() - t0) / 1000)} s`;
+  }, 1000);
+  const result = await window.starmap.generateSvg(body);
+  clearInterval(timer);
+  if (result.svg !== undefined) {
+    status.textContent = 'Done.';
+    const hires = document.getElementById('hires').checked;
+    svgPlayer.style.width = hires ? '2320px' : '1160px';
+    if (svgPlayer.src.startsWith('blob:')) URL.revokeObjectURL(svgPlayer.src);
+    svgPlayer.src = URL.createObjectURL(new Blob([result.svg], { type: 'image/svg+xml' }));
+    svgPlayer.style.display = 'block';
+    svgPlayer.onload = function() {
+      try {
+        const doc = svgPlayer.contentDocument;
+        const svg = doc.querySelector('svg');
+        if (svg) {
+          const vb = svg.getAttribute('viewBox').split(' ');
+          const aspect = parseFloat(vb[3]) / parseFloat(vb[2]);
+          svgPlayer.style.height = Math.round(parseInt(svgPlayer.style.width) * aspect) + 'px';
+        }
+      } catch(e) { svgPlayer.style.height = '800px'; }
+    };
+  } else {
     status.className = 'error';
-    status.textContent = 'Request failed: ' + e.message;
+    status.textContent = 'Error: ' + result.error;
   }
   setButtons(false);
 }

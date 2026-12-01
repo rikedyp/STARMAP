@@ -1,0 +1,9 @@
+ Boot dir
+⍝ Load STARMAP for the browser from dir, the staged copy of the repository files
+⍝ APLSource/ holds only the data tables; Starmap/ is the modern version
+ '#.sm'⎕NS''
+ #.sm Load dir,'/APLSource'
+ '#.Starmap'⎕NS''
+ #.Starmap Load dir,'/Starmap'
+ #.Starmap.Data←#.sm
+ #.Starmap.Initialise

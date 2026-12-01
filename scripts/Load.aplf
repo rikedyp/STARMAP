@@ -1,0 +1,18 @@
+ns Load dir;files;f;sub;n
+⍝ Fix every source file in dir into ns; subfolders become child namespaces
+  files←⊃0(⎕NINFO⍠1)dir,'/*'
+  :For f :In files
+      :Select 3⊃⎕NPARTS f
+      :CaseList '.aplf' '.aplo' '.aplc' '.apln' '.apli'
+          2 ns.⎕FIX'file://',f
+      :Case '.apla'
+          n←2⊃⎕NPARTS f
+          ⍎'ns.',n,'←',∊(⊃⎕NGET f 1),¨' '
+      :Case ''
+          :If 1=1 ⎕NINFO f
+              n←2⊃⎕NPARTS f
+              sub←ns⍎n⊣n ns.⎕NS''
+              sub Load f
+          :EndIf
+      :EndSelect
+  :EndFor

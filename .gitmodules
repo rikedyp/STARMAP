@@ -1,0 +1,3 @@
+[submodule "browser/vendor/ride-dyalog"]
+	path = browser/vendor/ride-dyalog
+	url = https://github.com/abrudz/ride-dyalog

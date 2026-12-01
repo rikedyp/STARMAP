@@ -12,7 +12,7 @@ Work done:
 * Make it work with Dyalog APL
 * Add tests based on JPL data
 * Fix some issues such as transcription ones
-* Create a simple web UI - hosted at https://starmap.kirsopp.me
+* Create a simple web UI that runs entirely in the browser (see [Running in the browser](#running-in-the-browser))
   - [Sample .svg created](animated.svg) (very small - download and open in a browser)
   - [Sample .mp4 of the web UI](starmap-animation-demo.mp4) (large - but should work everywhere)
 
@@ -208,3 +208,29 @@ dyalog -script test/run.apls
 ```
 
 The runner prints one line per test and a summary, and exits 0 only if every test passed. `test/test_run.sh` tests the runner itself.
+
+Running in the browser
+----------------------
+
+`browser/` builds a static site that runs the modern version with no server: the Dyalog APL interpreter runs inside the page on [ride-dyalog](https://github.com/abrudz/ride-dyalog) (Linux compiled to WebAssembly), pinned as a submodule in `browser/vendor/ride-dyalog`. The page's form calls `#.Starmap.AnimatedSvg` in the interpreter and shows the animated SVG.
+
+Prerequisites: Node.js 24 or later, git, curl, `dpkg-deb` and e2fsprogs (`mke2fs`, `debugfs`), on Linux or WSL. The browser test also needs Dyalog APL 21 on the `PATH` and Playwright's Chromium (`npx playwright-core install chromium-headless-shell`).
+
+```
+git submodule update --init
+cd browser
+npm ci
+npm run prepare-guest     # downloads Debian and Dyalog 21 for aarch64, builds the interpreter disk
+npm run build             # assembles dist/ and snapshots the interpreter with STARMAP loaded
+npm run serve             # http://127.0.0.1:8080/
+```
+
+`npm run serve:pages` serves `dist/` as GitHub Pages does, without isolation headers; the page then reloads once under its service worker.
+
+The page needs a browser with WebAssembly JSPI: Chrome or Edge 137 or later, Firefox 153 or later, or Safari 27 or later. The first visit downloads about 33 MiB; after that the interpreter starts from the snapshot in a few seconds. `?cold` boots Linux and Dyalog from scratch instead, which takes about half a minute.
+
+Tests, from `browser/`:
+
+* `npm test`: unit tests
+* `npm run smoke`: restores the snapshot in Node and checks STARMAP is loaded
+* `npm run test:browser`: generates the default animation in headless Chromium and compares it with the native SVG; add `-- --cold` or `-- --pages` for those variants

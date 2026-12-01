@@ -16,9 +16,3 @@ export function stageSources(root) {
   const paths = [...starmap, ...DATA, ...CONSTANTS, ...LOADERS];
   return new Map(paths.map((p) => [p, new Uint8Array(readFileSync(root + p))]));
 }
-
-// The expression, run over RIDE from the guest's working folder, that loads the sources staged
-// under `dir` and leaves only #.sm and #.Starmap behind.
-export const bootExpression = (dir) =>
-  `2⎕FIX'file://${dir}/scripts/Load.aplf' ⋄ 2⎕FIX'file://${dir}/browser/apl/Boot.aplf' ⋄ ` +
-  `Boot'${dir}' ⋄ ⎕EX¨'Load' 'Boot'`;

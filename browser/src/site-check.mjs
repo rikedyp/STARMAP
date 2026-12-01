@@ -6,7 +6,8 @@ import { join, relative } from "node:path";
 
 const MB = 1000 * 1000;
 export const REQUIRED = [
-  "index.html", "app/app.mjs", "app/apl-expr.mjs", "app/starmap-bridge.mjs",
+  "index.html", "app/app.mjs", "app/apl-expr.mjs", "app/starmap-bridge.mjs", "app/boot-expression.mjs",
+  "starmap/files.json",
   "rd/boot.mjs", "rd/files.mjs", "rd/guest.mjs", "rd/manifest.mjs", "rd/ride-frame.mjs", "rd/ride-session.mjs",
   "rd/snapshot.mjs", "rd/sdk/web.mjs", "rd/sdk/unkernel.wasm",
   "sw.js", "sw-register.js", ".nojekyll", "THIRD-PARTY-NOTICES.txt", "licences/dyalog.txt", "disk/manifest.json",

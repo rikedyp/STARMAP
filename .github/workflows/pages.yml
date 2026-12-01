@@ -1,0 +1,94 @@
+# Runs the native APL tests and builds and checks the in-browser site on every pull request; on
+# main, publishes browser/dist/ to GitHub Pages. Dyalog, the Debian image and the guest's Dyalog
+# package are downloaded during the run; none is committed.
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DYALOG_VERSION: 21.0.55109
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: browser
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: browser/package-lock.json
+
+      - name: Cache the Dyalog package
+        uses: actions/cache@v4
+        with:
+          path: ~/dyalog-deb
+          key: dyalog-${{ env.DYALOG_VERSION }}-x86_64
+      - name: Install Dyalog, and rsvg-convert and ffmpeg for MakeVideo
+        run: |
+          deb=~/dyalog-deb/dyalog.deb
+          if [ ! -f "$deb" ]; then
+            mkdir -p ~/dyalog-deb
+            curl --fail --location --silent --show-error --retry 2 -o "$deb" \
+              "https://dyalog.com/uploads/php/download.dyalog.com/download.php?file=21.0/linux_64_${DYALOG_VERSION}_unicode.x86_64.deb"
+          fi
+          sudo apt-get update -q
+          sudo apt-get install -y -q "$deb" librsvg2-bin ffmpeg e2fsprogs
+      - name: Native APL tests
+        working-directory: .
+        run: dyalog -script test/run.apls
+
+      - run: npm ci
+      - name: Cache the guest disk images
+        uses: actions/cache@v4
+        with:
+          path: browser/vendor/ride-dyalog/local
+          key: guest-${{ hashFiles('browser/vendor/ride-dyalog/prepare-guest.sh') }}
+      - name: Build the guest disk (downloads Debian and Dyalog for aarch64, checks their hashes)
+        run: npm run prepare-guest
+      - run: npm test
+      - name: Build the site and the snapshot with STARMAP loaded
+        run: npm run build
+      - run: npm run check:site
+      - run: npm run smoke
+      - name: Check the site in Chrome (warm start, cold start, Pages simulation)
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          npm run test:browser
+          npm run test:browser -- --cold
+          npm run test:browser -- --pages
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: browser/dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

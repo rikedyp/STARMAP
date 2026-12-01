@@ -1,0 +1,15 @@
+⍝ Native reference for browser-check.mjs: loads STARMAP from STARMAP_ROOT as the browser build
+⍝ does, evaluates the AnimatedSvg call in STARMAP_CALL and writes the SVG's UTF-8 bytes, exactly,
+⍝ to STARMAP_OUT.
+⎕IO←1 ⋄ ⎕ML←1
+env←{2 ⎕NQ'.' 'GetEnvironment'⍵}
+root←env'STARMAP_ROOT'
+2 ⎕FIX'file://',root,'scripts/Load.aplf'
+2 ⎕FIX'file://',root,'browser/apl/Boot.aplf'
+Boot root
+svg←⍎env'STARMAP_CALL'
+out←env'STARMAP_OUT'
+tn←out(⎕NCREATE⍠'IfExists' 'Replace')0
+(⎕UCS'UTF-8'⎕UCS svg)⎕NAPPEND tn 80
+⎕NUNTIE tn
+⎕OFF

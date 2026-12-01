@@ -7,6 +7,7 @@ import { loadSnapshot } from "../vendor/ride-dyalog/src/snapshot.mjs";
 import { readManifest } from "../vendor/ride-dyalog/src/disk-publish.mjs";
 import { serve } from "../vendor/ride-dyalog/serve.mjs";
 import { fileURLToPath } from "node:url";
+import { createBridge } from "../src/starmap-bridge.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const started = performance.now();
@@ -21,6 +22,7 @@ const CHECKS = [
 ];
 
 const { server, url } = await serve({ port: 0, root: dist });
+const files = new MemoryFs();
 let vm, session;
 try {
   const images = await readManifest(dist);
@@ -31,7 +33,7 @@ try {
     ...guestOptions, worker: false,
     distro: assets.distro,
     disks: [{ kind: "http", url: assets.disk, readOnly: true, prefetch: false }],
-    mounts: { [FILES_MOUNT]: new MemoryFs() },
+    mounts: { [FILES_MOUNT]: files },
     restore: snapshot,
   });
   session = new RideSession(await connectRide(vm, await attachInterpreter(vm)));
@@ -41,6 +43,11 @@ try {
     if (output !== expected) throw new Error(`${expression} gave ${JSON.stringify(output)}, expected ${expected}`);
     console.log(`smoke: ${expression} → ${output}`);
   }
+  const params = { start: [5, 15, 1974], end: [5, 17, 1974], time: 5, lat: 33.767, long: -117.833, fps: 15, hires: 0, skip: 1 };
+  const result = await createBridge({ session, files }).generateSvg(params);
+  if (result.error !== undefined) throw new Error(`generateSvg failed: ${result.error}`);
+  if (!result.svg.startsWith("<svg") || !result.svg.endsWith("</svg>")) throw new Error("generateSvg did not return an SVG document");
+  console.log(`smoke: generateSvg (3 days) → ${result.svg.length} characters after ${elapsed()}`);
 } catch (error) {
   console.error(`smoke: ${error.stack}`);
   process.exitCode = 1;

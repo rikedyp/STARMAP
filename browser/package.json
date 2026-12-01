@@ -1,0 +1,17 @@
+{
+  "name": "starmap-browser",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare-guest": "vendor/ride-dyalog/prepare-guest.sh",
+    "build": "node build.mjs && node make-snapshot.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "smoke": "node test/smoke.mjs"
+  },
+  "dependencies": {
+    "unkernel": "0.3.0-261130-3ef745b"
+  }
+}

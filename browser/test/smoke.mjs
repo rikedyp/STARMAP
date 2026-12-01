@@ -15,7 +15,7 @@ const deadline = setTimeout(() => { console.error(`smoke: timed out after ${elap
 
 const CHECKS = [
   ["#.Starmap.⎕NC'SkyAt'", "3"],
-  ["#.Starmap.Jnu 1 1 1974", "2442049"],
+  ["#.Starmap.Jnu 1 1 1974", "2442048.5"],   // Julian date at 0h UT
   ["#.Starmap.⎕NC'StartServ' 'WebApp'", "0 0"],
   ["#.⎕NC'Load' 'Boot'", "0 0"],
 ];

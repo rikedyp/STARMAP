@@ -2,6 +2,12 @@
 
 ## Active tasks
 
+- **STARMAP in the browser** (plan in epic #1; issues on rikedyp/STARMAP, label `browser`)
+  - Stage 1.0 spike (#3): done and closed; findings in the issue comment
+  - Stage 1.1 (#4): done, PR #13 merged
+  - In progress: stage 1.2 bridge (#5), branch `5-browser-stage-1-2-bridge`
+  - Then 1.3 UI (#6), 1.4 retire server (#7), 1.5 CI and Pages (#8); phase 2 epic #2: #9-#12
+  - ride-dyalog is a submodule used unmodified; no upstream contributions (decision in #1)
 - **Book modernisation** (branch `tmp`, see `plans/PLAN-BOOK.md`)
   - Phase 1: Typst rendering of existing `starmap.md` content as A5 PDF
   - First working render complete: body text, code blocks, figures, data tables, full 332-row star table
@@ -81,6 +87,15 @@ None currently.
 ---
 
 ## Session log
+
+### 2026-12-01 (browser stages 1.0 and 1.1)
+- Stage 1.0 spike (#3, closed): ride-dyalog guest booted in Node; default 31-day AnimatedSvg takes 3-4 s in the guest (native 70 ms), byte-identical SVG; gate passed, UI defaults unchanged
+- Preload method: load STARMAP over RIDE, close session, wait until idle, snapshot (13.6 MiB gz, warm start about 2 s)
+- Decision: ride-dyalog used unmodified as a pinned submodule, no upstream contributions; #1, #4, #8 updated
+- Stage 1.1 (#4): `scripts/Load.aplf` shared by `test/run.apls` and the browser build; `browser/` with `build.mjs`, `make-snapshot.mjs`, `src/stage.mjs`, `apl/Boot.aplf`; staging tests and snapshot smoke test pass; PR #13
+- Smoke test expects `Jnu 1 1 1974` = 2442048.5 (Julian date at 0h UT), not the book's day number: modern behaviour over the book
+- Build prerequisites: e2fsprogs and dpkg-deb; `origin` switched to HTTPS with gh credentials
+- Native suite: 23 pass, 1 fail (TestAnimation needs `rsvg-convert`, not installed here)
 
 ### 2026-03-23 (constellation data rebuild)
 - Switched constellation source from dcf21 to Stellarium modern_iau (CC BY-SA 4.0)

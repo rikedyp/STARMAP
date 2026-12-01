@@ -75,7 +75,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
     - NEVER tweak a test to "fit" the behaviour, unless the test is demonstrably broken.
 - Maintain progress in plans/TODO.md
 - NEVER EVER CHANGE THE DEFAULT BRANCH ON GIT OR GITHUB!
-- When creating PRs or commits, DO NOT mention Claude, Anthropic, or AI assistance in the message
+- When creating PRs or commits, DO NOT mention Claude, Anthropic, or AI assistance in the message text. A `Co-Authored-By: Claude ...` trailer at the end of a commit message is fine.
 - NEVER use `--no-verify` when committing! Always let pre-commit hooks run and fix any issues they find
 
 ### GitHub issue workflow

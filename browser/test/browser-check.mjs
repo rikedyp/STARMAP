@@ -92,12 +92,13 @@ try {
   if (status !== "Done.") throw new Error(`The default form gave "${status}"`);
   const frame = page.frameLocator("#svg-player");
   await frame.locator("svg").waitFor({ timeout: TIMEOUT_MS });
-  const frames = await page.frame({ url: /^blob:/ }).evaluate(() => NFRAMES);
+  // The SVG declares NFRAMES inside its script's function wrapper, so read it from the source.
+  const browserSvg = await page.evaluate(() => fetch(document.getElementById("svg-player").src).then((r) => r.text()));
+  const frames = Number(/\bNFRAMES=(\d+)/.exec(browserSvg)?.[1]);
   if (frames !== DEFAULT_FRAMES) throw new Error(`The animation has ${frames} frames, expected ${DEFAULT_FRAMES}`);
   console.log(`browser-check: default animation with ${frames} frames after ${elapsed()}`);
 
   // Parity: the page's SVG is the native SVG, byte for byte.
-  const browserSvg = await page.evaluate(() => fetch(document.getElementById("svg-player").src).then((r) => r.text()));
   const native = nativeSvg(DEFAULTS);
   if (browserSvg !== native) {
     const at = [...browserSvg].findIndex((c, i) => c !== native[i]);

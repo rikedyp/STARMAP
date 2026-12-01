@@ -5,8 +5,11 @@
 - **STARMAP in the browser** (plan in epic #1; issues on rikedyp/STARMAP, label `browser`)
   - Stage 1.0 spike (#3): done and closed; findings in the issue comment
   - Stage 1.1 (#4): done, PR #13 merged
-  - In progress: stage 1.2 bridge (#5), branch `5-browser-stage-1-2-bridge`
-  - Then 1.3 UI (#6), 1.4 retire server (#7), 1.5 CI and Pages (#8); phase 2 epic #2: #9-#12
+  - Stage 1.2 bridge (#5): done, PR #14 merged
+  - Stage 1.3 UI (#6): PR #15 merged into the stage 1.2 branch by mistake; PR #16 brings it to `main`
+  - Stage 1.4 retire server (#7): PR #17
+  - Stage 1.5 CI and Pages (#8): in progress, branch `8-browser-stage-1-5-ci-and-pages`; Pages source set to GitHub Actions
+  - Then phase 2 epic #2: #9-#12
   - ride-dyalog is a submodule used unmodified; no upstream contributions (decision in #1)
 - **Book modernisation** (branch `tmp`, see `plans/PLAN-BOOK.md`)
   - Phase 1: Typst rendering of existing `starmap.md` content as A5 PDF
@@ -96,6 +99,11 @@ None currently.
 - Smoke test expects `Jnu 1 1 1974` = 2442048.5 (Julian date at 0h UT), not the book's day number: modern behaviour over the book
 - Build prerequisites: e2fsprogs and dpkg-deb; `origin` switched to HTTPS with gh credentials
 - Native suite: 23 pass, 1 fail (TestAnimation needs `rsvg-convert`, not installed here)
+- Stage 1.2 (#5): `apl-expr.mjs` and `starmap-bridge.mjs`; results come back through out/<n>.svg or .err; ⎕NPUT appends a line ending, which the bridge drops
+- Stage 1.3 (#6): `web/index.html` on the bridge, `app.mjs`, Blob URL iframe, elapsed-seconds status; browser check with native parity (not run here; verified manually)
+- Stage 1.4 (#7): Stark server deleted; TestInventory now requires it absent (approved spec change); README section on running in the browser
+- Stage 1.5 (#8): own site check (ride-dyalog's requires RIDE's page); workflow `pages.yml` runs native and browser tests and deploys `browser/dist` from `main`
+- Stacked PRs: a PR based on another feature branch is not retargeted when that branch merges; base PRs on `main`
 
 ### 2026-03-23 (constellation data rebuild)
 - Switched constellation source from dcf21 to Stellarium modern_iau (CC BY-SA 4.0)

@@ -14,12 +14,12 @@ import { connectRide, FILES_MOUNT, guestOptions, mountInterpreter, startInterpre
 import { RideSession } from "./vendor/ride-dyalog/src/ride-session.mjs";
 import { readManifest, writeManifest } from "./vendor/ride-dyalog/src/disk-publish.mjs";
 import { SNAPSHOT_FILE } from "./vendor/ride-dyalog/src/snapshot.mjs";
-import { bootExpression, stageSources } from "./src/stage.mjs";
+import { stageSources } from "./src/stage.mjs";
+import { bootExpression, STAGE } from "./src/boot-expression.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = `${here}dist/`;
-const STAGE = "starmap";
 const started = performance.now();
 const seconds = () => ((performance.now() - started) / 1000).toFixed(1);
 

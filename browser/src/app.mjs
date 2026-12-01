@@ -1,5 +1,6 @@
 // Page entry point for the STARMAP site: starts the in-browser interpreter (warm from the snapshot
-// with STARMAP loaded, or cold), connects one RIDE session to it and exposes the bridge as
+// with STARMAP loaded, or cold), connects one RIDE session to it, loads STARMAP from starmap/ if
+// the interpreter started without the snapshot, and exposes the bridge as
 // window.starmap for the form in index.html. Status is shown in #boot and mirrored to
 // <html data-state> (booting, ready, failed, unsupported) for tests.
 // Paths are those of dist/: this module is served from app/, the ride-dyalog runtime from rd/.
@@ -10,6 +11,7 @@ import { createRuntime } from "../rd/boot.mjs";
 import { loadManifest } from "../rd/manifest.mjs";
 import { RideSession } from "../rd/ride-session.mjs";
 import { createBridge } from "./starmap-bridge.mjs";
+import { bootExpression, STAGE } from "./boot-expression.mjs";
 
 const el = (id) => document.getElementById(id);
 const boot = el("boot");
@@ -22,6 +24,7 @@ const MESSAGES = {
   downloading: "Downloading Linux.",
   booting: "Booting Linux.",
   starting: "Starting Dyalog APL. A cold start takes about half a minute.",
+  loadingStarmap: "Loading STARMAP.",
   unsupported: "This browser cannot run STARMAP. It needs WebAssembly JSPI: Chrome or Edge 137 or later, " +
     "Firefox 153 or later, or Safari 27 or later.",
   exited: "The interpreter has ended. Reload the page to start it again.",
@@ -52,6 +55,24 @@ const assets = await loadManifest(site).catch((error) => {
   return undefined;
 });
 
+// Copies the staged sources from starmap/ into the files mount, loads them, and removes them.
+async function loadStarmap(session) {
+  show({ state: "loadingStarmap" });
+  const fetchOk = async (path) => {
+    const response = await fetch(new URL(path, site));
+    if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+    return response;
+  };
+  const paths = await (await fetchOk(`${STAGE}/files.json`)).json();
+  await Promise.all(paths.map(async (path) => {
+    const bytes = new Uint8Array(await (await fetchOk(`${STAGE}/${path}`)).arrayBuffer());
+    files.writeFile(`/${STAGE}/${path}`, bytes);
+  }));
+  const output = await session.execute(bootExpression(STAGE));
+  files.rm(`/${STAGE}`, { recursive: true });
+  if (output.trim()) throw new Error(`Loading STARMAP failed:\n${output}`);
+}
+
 if (assets && await window.rideDyalogIsolation !== "reloading") {
   const runtime = createRuntime({
     sdk, assets, files,
@@ -61,6 +82,8 @@ if (assets && await window.rideDyalogIsolation !== "reloading") {
   try {
     const session = new RideSession(await runtime.connect());
     await session.ready;
+    // A cold start, or the runtime's fallback when the snapshot cannot be used, has no STARMAP.
+    if ((await session.execute("#.⎕NC⊂'Starmap'")).trim() !== "9") await loadStarmap(session);
     window.starmap = createBridge({ session, files });
     show({ state: "ready" });
     el("genSvg").disabled = false;

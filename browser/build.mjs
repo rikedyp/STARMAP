@@ -1,13 +1,18 @@
 // Builds the static site into dist/: the STARMAP page (web/index.html) and its modules in app/,
 // the ride-dyalog runtime and unkernel SDK in rd/, the guest disk images at content-derived paths,
-// licences and the service worker. make-snapshot.mjs then adds the snapshot with STARMAP loaded.
+// licences, the service worker, and the STARMAP sources in starmap/ (listed in starmap/files.json)
+// for a start without the snapshot. make-snapshot.mjs then adds the snapshot with STARMAP loaded.
 // Needs npm ci, and local/debian.erofs and local/dyalog.ext4 from npm run prepare-guest.
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { publishImage, writeManifest } from "./vendor/ride-dyalog/src/disk-publish.mjs";
 import { sdkModules } from "./vendor/ride-dyalog/src/sdk-files.mjs";
+import { stageSources } from "./src/stage.mjs";
+import { STAGE } from "./src/boot-expression.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
+const root = fileURLToPath(new URL("../", import.meta.url));
 const dist = `${here}dist/`;
 const vendor = `${here}vendor/ride-dyalog/`;
 const local = `${vendor}local/`;
@@ -16,7 +21,7 @@ const web = `${here}../web/`;
 
 // The runtime modules the page needs to boot or restore the guest and talk to it over RIDE;
 // RIDE's own page (page.mjs, ws-shim.mjs) is not shipped.
-const APP = ["app.mjs", "apl-expr.mjs", "starmap-bridge.mjs"];
+const APP = ["app.mjs", "apl-expr.mjs", "starmap-bridge.mjs", "boot-expression.mjs"];
 const RUNTIME = ["boot.mjs", "files.mjs", "files-mode.mjs", "file-store-idb.mjs", "guest.mjs", "manifest.mjs",
   "readiness.mjs", "ride-frame.mjs", "ride-session.mjs", "snapshot.mjs"];
 
@@ -48,6 +53,12 @@ await mkdir(`${dist}rd/sdk/_chunks`, { recursive: true });
 await mkdir(`${dist}app`, { recursive: true });
 await cp(`${web}index.html`, `${dist}index.html`);
 for (const name of APP) await cp(`${here}src/${name}`, `${dist}app/${name}`);
+const staged = stageSources(root);
+for (const [path, bytes] of staged) {
+  await mkdir(dirname(`${dist}${STAGE}/${path}`), { recursive: true });
+  await writeFile(`${dist}${STAGE}/${path}`, bytes);
+}
+await writeFile(`${dist}${STAGE}/files.json`, JSON.stringify([...staged.keys()]));
 for (const name of ["sw.js", "sw-register.js"]) await cp(`${vendor}src/${name}`, dist + name);
 for (const name of RUNTIME) await cp(`${vendor}src/${name}`, `${dist}rd/${name}`);
 for (const name of [...await sdkModules(sdk), "unkernel.wasm"]) await cp(sdk + name, `${dist}rd/sdk/${name}`);

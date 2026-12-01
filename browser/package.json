@@ -12,6 +12,7 @@
     "smoke": "node test/smoke.mjs",
     "serve": "node serve.mjs",
     "serve:pages": "node serve.mjs --pages",
+    "check:site": "node check-site.mjs",
     "test:browser": "node test/browser-check.mjs"
   },
   "dependencies": {

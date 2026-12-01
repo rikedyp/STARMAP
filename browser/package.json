@@ -9,9 +9,15 @@
     "prepare-guest": "vendor/ride-dyalog/prepare-guest.sh",
     "build": "node build.mjs && node make-snapshot.mjs",
     "test": "node --test \"test/*.test.mjs\"",
-    "smoke": "node test/smoke.mjs"
+    "smoke": "node test/smoke.mjs",
+    "serve": "node serve.mjs",
+    "serve:pages": "node serve.mjs --pages",
+    "test:browser": "node test/browser-check.mjs"
   },
   "dependencies": {
     "unkernel": "0.3.0-261130-3ef745b"
+  },
+  "devDependencies": {
+    "playwright-core": "1.61.0"
   }
 }

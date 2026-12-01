@@ -19,3 +19,4 @@ scripts/__pycache__/*
 # Browser build
 browser/node_modules/
 browser/dist/
+browser/.test-output/

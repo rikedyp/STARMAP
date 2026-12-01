@@ -3,8 +3,8 @@
 ⍝ a dfn, except the agreed tradfns, which are niladic and not constants.
 ⍝ Immutable constants are upper-case variables.
 ⍝ Book names replaced by modern names are absent, and there are no
-⍝ functions besides these. The WebApp class is the book's, calling the
-⍝ modern names.
+⍝ functions besides these. The retired web server (WebApp, StartServ)
+⍝ is absent from both versions.
  m←## ⋄ b←##.Data ⋄ R←1
 
 ⍝ book name, modern name: converted to dfns, or revised in stages 2–4
@@ -35,13 +35,13 @@
  new,←'AnimScript' 'AnimScriptData' 'AnimScriptSky' 'AnimScriptTables' 'AnimScriptPlayback' 'AnimScriptTips'
 
 ⍝ niladic tradfns that are not constants: prompts, entry points, demonstrations,
-⍝ the web server, and Initialise, which sets the constants
+⍝ and Initialise, which sets the constants
  tradfns←'GetDate' 'GetTime' 'GetLat' 'GetLong' 'Entry' 'Display' 'ExampleRender' 'Initialise'
- tradfns,←'ExampleSvg' 'StartServ'
+ tradfns,←⊂'ExampleSvg'
  constants←'PI' 'EARTH'
  modern←(2⊃¨table),new
  retired←(⊃¨table),'GETDATE' 'GETTIME' 'GETLAT' 'GETLONG' 'DISPLAY' 'EXAMPLE_RENDER' 'IF'
- retired,←'EXAMPLE_SVG' 'STARTSERV'
+ retired,←'EXAMPLE_SVG' 'STARTSERV' 'StartServ' 'WebApp'
 
  missing←(modern,tradfns)/⍨3≠⌊m.⎕NC modern,tradfns
  :If 0≠≢missing
@@ -70,13 +70,9 @@
  :If 0≠≢extra
      ⎕←'FAIL: TestInventory: unexpected functions: ',⍕extra ⋄ R←0
  :EndIf
- :If 9.4≠m.⎕NC⊂'WebApp'
-     ⎕←'FAIL: TestInventory: WebApp class missing' ⋄ R←0
- :Else
-     src←'ns\.ANIMATEDSVG' 'ns\.ANIMATE' 'ns\.MAKEVIDEO'⎕R'ns.AnimatedSvg' 'ns.Animate' 'ns.MakeVideo'⊢⎕SRC b.WebApp
-     :If src≢⎕SRC m.WebApp
-         ⎕←'FAIL: TestInventory: WebApp differs from the book''s other than in the names it calls' ⋄ R←0
-     :EndIf
+ present←'STARTSERV' 'WebApp'/⍨0≠b.⎕NC'STARTSERV' 'WebApp'
+ :If 0≠≢present
+     ⎕←'FAIL: TestInventory: retired web server present in the book version: ',⍕present ⋄ R←0
  :EndIf
  present←retired/⍨0≠m.⎕NC retired
  :If 0≠≢present
